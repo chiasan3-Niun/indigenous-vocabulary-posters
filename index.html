@@ -106,21 +106,21 @@ footer{text-align:center;color:#999;padding:18px;font-size:14px}
 <label>問題說明</label><textarea id="r-text" rows="4" placeholder="例如：hilav 的發音不正確，應該唸 hi-lav"></textarea>
 <button id="r-send">送出回報（需 GitHub 帳號）</button> <button id="r-copy" style="background:#1f4e5f">複製回報內容</button>
 <p id="r-msg" style="color:#2e7d32"></p></section>
-<section class="report"><h2>修改紀錄</h2><ul style="line-height:1.9;margin:0;padding-left:20px"><li>2026-12-16：海報列印修復（之前印出空白），每張海報加回首頁按鈕，第1單元海報3家人標籤高低錯開</li></ul><details><summary style="cursor:pointer;color:#e07840;font-weight:700;margin-top:6px">查看全部修改紀錄</summary><ul style="line-height:1.9;margin:6px 0 0;padding-left:20px"><li>2026-12-16：巒群布農語 hilav（門）發音修正（Yu 確認版本B）</li><li>2026-12-16：遊戲上方說明文字縮小</li><li>2026-12-16：首頁加上使用人次統計與錯誤回報</li><li>2026-12-16：巒群布農語 48 張完成，首頁語言選擇開啟</li><li>2026-12-16：賽考利克泰雅語 48 張完成</li></ul></details></section>
+<section class="report"><h2>修改紀錄</h2><ul style="line-height:1.9;margin:0;padding-left:20px"><li>2026-12-16：首頁記住選擇的語言，從海報回首頁不用重選</li></ul><details><summary style="cursor:pointer;color:#e07840;font-weight:700;margin-top:6px">查看全部修改紀錄</summary><ul style="line-height:1.9;margin:6px 0 0;padding-left:20px"><li>2026-12-16：海報列印修復（之前印出空白），每張海報加回首頁按鈕，第1單元海報3家人標籤高低錯開</li><li>2026-12-16：巒群布農語 hilav（門）發音修正（Yu 確認版本B）</li><li>2026-12-16：遊戲上方說明文字縮小</li><li>2026-12-16：首頁加上使用人次統計與錯誤回報</li><li>2026-12-16：巒群布農語 48 張完成，首頁語言選擇開啟</li><li>2026-12-16：賽考利克泰雅語 48 張完成</li></ul></details></section>
 </main>
 <footer>發音來源：原住民族語言研究發展基金會族語語音合成系統（賽考利克泰雅語）｜設計者 Niun Istasipal</footer>
 <script>document.getElementById("fs").onclick=()=>{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen()};</script>
 <script>
-document.querySelectorAll(".lang[data-lang]").forEach(b=>b.onclick=()=>{
- document.querySelectorAll(".lang").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");
- const dir=b.dataset.lang==="luan"?"games-luan/":"games/";
- document.querySelectorAll("a.card").forEach(a=>{
-   a.href=a.href.replace(/games(-luan)?\//,dir);
- });
- const name=b.dataset.lang==="luan"?"巒群布農語":"賽考利克泰雅語";
+function setLang(lang){
+ document.querySelectorAll(".lang").forEach(x=>x.classList.toggle("active",x.dataset.lang===lang));
+ const dir=lang==="luan"?"games-luan/":"games/";
+ document.querySelectorAll("a.card").forEach(a=>{a.href=a.href.replace(/games(-luan)?\//,dir)});
+ const name=lang==="luan"?"巒群布農語":"賽考利克泰雅語";
  document.querySelector("footer").textContent="發音來源：原住民族語言研究發展基金會族語語音合成系統（"+name+"）｜設計者 Niun Istasipal";
-});
+ try{localStorage.setItem("vocab-lang",lang)}catch(e){}
+}
+document.querySelectorAll(".lang[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+(function(){var q=new URLSearchParams(location.search).get("lang");var saved=null;try{saved=localStorage.getItem("vocab-lang")}catch(e){}var lang=(q==="luan"||q==="squliq")?q:saved;if(lang==="luan"||lang==="squliq")setLang(lang)})();
 </script><script>
 fetch("https://abacus.jasoncameron.dev/hit/niun-vocab-posters/visits").then(r=>r.json()).then(d=>{document.getElementById("visits").textContent=d.value}).catch(()=>{document.getElementById("visits").textContent="—"});
 (function(){var sel=document.getElementById("r-poster");for(var u=1;u<=12;u++)for(var p=1;p<=4;p++){var o=document.createElement("option");o.textContent="第"+u+"單元海報"+p;sel.appendChild(o)}var o=document.createElement("option");o.textContent="首頁／其他";sel.appendChild(o)})();
