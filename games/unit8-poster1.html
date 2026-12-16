@@ -161,7 +161,7 @@ const cur={};
 document.querySelectorAll('.slotword').forEach(b=>b.onclick=()=>{
  const k=b.dataset.s;cur[k]=((cur[k]||0)+1)%SENT[k].variants.length;
  const v=SENT[k].variants[cur[k]];b.textContent=v[0];
- document.getElementById('zh-'+k).textContent=SENT[k].zh_template.replace('{zh}',v[1]);
+ document.getElementById('zh-'+k).textContent=SENT[k].zh_template.replaceAll('{zh}',v[1]);
  new Audio(v[2]).play();
 });
 document.querySelectorAll('.play').forEach(b=>b.onclick=()=>{
