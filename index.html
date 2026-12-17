@@ -111,7 +111,7 @@ footer{text-align:center;color:#999;padding:18px;font-size:14px}
 <footer>發音來源：原住民族語言研究發展基金會族語語音合成系統（賽考利克泰雅語）｜設計者 Niun Istasipal</footer>
 <script>document.getElementById("fs").onclick=()=>{const el=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen()};</script>
 <script>
-function setLang(lang){var cd=document.getElementById('carddl');if(cd)cd.parentElement.style.display=(lang==='squliq')?'':'none';
+function setLang(lang){var cd=document.getElementById('carddl');if(cd){var cf={squliq:'atayal-cards.pdf',luan:'luan-cards.pdf',dan:'dan-cards.pdf'}[lang];cd.parentElement.style.display=cf?'':'none';if(cf)cd.href=cf;}
  document.querySelectorAll(".lang").forEach(x=>x.classList.toggle("active",x.dataset.lang===lang));
  const dir=lang==="luan"?"games-luan/":lang==="dan"?"games-dan/":"games/";
  document.querySelectorAll("a.card").forEach(a=>{a.href=a.href.replace(/games(-luan|-dan)?\//,dir)});
