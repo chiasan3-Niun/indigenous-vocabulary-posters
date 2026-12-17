@@ -2,12 +2,15 @@
 <title>找一找闖關｜族語單詞競賽練習海報</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:#241243;color:#fff;min-height:100vh}
-#story{background:#fff3d6;color:#5b4326;border-radius:14px;margin:10px;padding:10px 16px;font-size:16px}
-#langs,#map,#diffs{text-align:center;padding:2px}
+#story{background:#fff3d6;color:#5b4326;border-radius:12px;margin:6px 10px 2px;padding:6px 12px;font-size:14px;text-align:center}
+#topbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;padding:2px 6px}
+#topbar button{padding:5px 10px;font-size:13px;margin:2px}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:999px;padding:7px 14px;font-size:14px;background:#ffffff2a;color:#fff;margin:3px}
 button.on{background:#f5b942;color:#222;font-weight:700}
-.lvl{border-radius:12px;min-width:52px}.lvl.lock{opacity:.35}.lvl.cleared{background:#37b24d;color:#fff}
-.unitRow{margin:2px 0}.unitLabel{display:inline-block;width:118px;text-align:right;font-size:13px;opacity:.85;margin-right:4px}
+#map{display:flex;justify-content:center;align-items:center;gap:4px;padding:2px 6px;flex-wrap:wrap}
+#map select{font-family:inherit;font-size:14px;padding:6px 8px;border-radius:999px;border:0;background:#ffffff2a;color:#fff;flex:1;min-width:0;max-width:340px}
+#map select option{color:#222}
+.lvl{border-radius:12px;min-width:46px;padding:6px 8px;margin:2px}.lvl.lock{opacity:.35}.lvl.cleared{background:#37b24d;color:#fff}
 #main{display:flex;gap:12px;padding:8px 12px;align-items:stretch}
 #side{width:270px;flex:none;display:flex;flex-direction:column;gap:10px}
 .box{background:linear-gradient(#c98a4b,#a06832);border:3px solid #7a4d1e;border-radius:14px;padding:10px 14px;box-shadow:inset 0 0 0 3px #e0aa68;display:flex;justify-content:space-between;align-items:center}
@@ -26,6 +29,8 @@ button.on{background:#f5b942;color:#222;font-weight:700}
 #scene::before{content:'';position:absolute;inset:0;background:#fff2}
 .tile{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));padding:7px 12px;border-radius:14px;font-size:var(--fs,17px);font-weight:800;color:#333;box-shadow:0 5px 10px #0006;cursor:pointer;user-select:none;white-space:nowrap;border:2px solid #fff}
 .tile:active{scale:.93}.tile.blocked{filter:brightness(.68) saturate(.55);cursor:not-allowed}
+.tile.new{animation:pop .35s ease-out}
+@keyframes pop{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
 .tile.pic{padding:0;line-height:0;background:transparent!important;border:0;box-shadow:none}
 .tile.pic .picimg{width:calc(var(--fs,17px)*4.8);height:calc(var(--fs,17px)*4.8);display:block;background-size:800% 800%;background-repeat:no-repeat;filter:drop-shadow(0 6px 6px #0006)}
 #bottom{display:flex;gap:10px;padding:10px 12px 18px;flex-wrap:wrap}
@@ -39,16 +44,31 @@ button.on{background:#f5b942;color:#222;font-weight:700}
 #settings button{background:#eee;color:#222}
 #advList{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;max-height:42vh;overflow:auto}
 #advList label{background:#f3efff;border-radius:10px;padding:7px 11px;font-size:14px}
-@media(max-width:760px){#main{flex-direction:column}#side{width:100%}#scene{min-height:58vh}.unitLabel{display:block;width:auto;text-align:center}}
+@media(max-width:760px){
+ #main{flex-direction:column;padding:4px 8px;gap:6px}
+ #side{width:100%;gap:6px}
+ #boxes{flex-direction:row!important;gap:6px!important}
+ #boxes .box{flex:1;padding:6px 10px}
+ .box .word{font-size:17px;white-space:nowrap}
+ .box button{padding:5px 8px;font-size:13px;white-space:nowrap;margin:2px 0}
+ .box .cnt{font-size:14px;padding:1px 7px}
+ #trayWrap{padding:5px 8px}
+ .tslot{height:32px}
+ #bubble{display:none}
+ #remain{font-size:12px}
+ #scene{min-height:60dvh}
+ #msg{min-height:20px;font-size:14px}
+ #bottom{padding:6px 8px 12px;gap:6px}
+ #bottom button{min-width:60px;padding:10px 4px;font-size:14px}
+}
 </style></head><body>
 <div id="story"></div>
-<div id="langs"></div>
-<div style="text-align:center">
-<button id="ver-pic" class="on" onclick="setVersion(true)">🖼 圖片版（只練畫得出的字）</button>
-<button id="ver-text" onclick="setVersion(false)">🔤 文字版（其他字＋進階字）</button>
+<div id="topbar"><span id="langs"></span>
+<button id="ver-pic" class="on" onclick="setVersion(true)" title="只練畫得出的字">🖼 圖片版</button>
+<button id="ver-text" onclick="setVersion(false)" title="其他字＋進階字">🔤 文字版</button>
 <button onclick="openSettings()" style="background:#f5b942;color:#222;font-weight:700">⚙️ 老師設定</button>
-<a href="index.html"><button>🏠 回首頁</button></a>
-<a href="starmap.html"><button>✨ 知識星空圖</button></a>
+<a href="index.html"><button title="回首頁">🏠</button></a>
+<a href="starmap.html"><button title="知識星空圖">✨</button></a>
 </div>
 <div id="settings">
 <h3 style="margin:4px 0">老師設定：勾選要練習的單字</h3>
@@ -119,20 +139,24 @@ function shareSettings(){
  if(navigator.clipboard)navigator.clipboard.writeText(url);
  $('msg').textContent='分享連結已複製，傳給學生打開就是同一組單字';
 }
-function renderLangs(){$('langs').innerHTML=Object.keys(LANGS).map(l=>`<button class="${l==lang?'on':''}" onclick="setLang('${l}')">${LANGS[l]}</button>`).join('')}
-function renderMap(){let u=unlocked(),cl=cleared();let h='';
- for(let unit=1;unit<=12;unit++){h+=`<div class="unitRow"><span class="unitLabel">第${unit}單元 ${UNITS[unit-1]}</span>`;
-  for(let p=1;p<=4;p++){let i=(unit-1)*4+p-1;
-   h+=`<button class="lvl ${i==level?'on':''} ${i>=u?'lock':''} ${cl[i]?'cleared':''}" onclick="pick(${i})">${i>=u?'🔒':(cl[i]?'✅':'⭐')} ${p}</button>`}
-  h+='</div>'}
+const LANG_SHORT={squliq:'泰雅語',luan:'巒群',dan:'丹群'};
+function renderLangs(){$('langs').innerHTML=Object.keys(LANGS).map(l=>`<button class="${l==lang?'on':''}" title="${LANGS[l]}" onclick="setLang('${l}')">${LANG_SHORT[l]}</button>`).join('')}
+let viewUnit=1;
+function renderMap(){let u=unlocked(),cl=cleared();
+ let opts='';for(let unit=1;unit<=12;unit++)
+  opts+=`<option value="${unit}" ${unit==viewUnit?'selected':''}>第${unit}單元 ${UNITS[unit-1]}</option>`;
+ let h=`<select aria-label="選單元" onchange="viewUnit=+this.value;renderMap()">${opts}</select>`;
+ for(let p=1;p<=4;p++){let i=(viewUnit-1)*4+p-1;
+  h+=`<button class="lvl ${i==level?'on':''} ${i>=u?'lock':''} ${cl[i]?'cleared':''}" onclick="pick(${i})" title="第${viewUnit}單元第${p}關">${i>=u?'🔒':(cl[i]?'✅':'⭐')}${p}</button>`}
  $('map').innerHTML=h}
-function setLang(l){lang=l;localStorage.setItem('vocab-lang',l);level=0;loadSelected();renderLangs();renderMap();start()}
-function pick(i){if(i>=unlocked()){$('msg').textContent='先過前一關才能解鎖這一關喔';return}level=i;renderMap();start()}
+function setLang(l){lang=l;localStorage.setItem('vocab-lang',l);level=0;viewUnit=1;loadSelected();renderLangs();renderMap();start()}
+function pick(i){if(i>=unlocked()){$('msg').textContent='先過前一關才能解鎖這一關喔';return}level=i;viewUnit=Math.floor(i/4)+1;renderMap();start()}
 function setVersion(p){picMode=p;$('ver-pic').classList.toggle('on',p);$('ver-text').classList.toggle('on',!p);start()}
 function toggleHint(){hint=!hint;$('learnBtn').textContent='學習提示'+(hint?'（開）':'');render()}
 function toggleSound(){sound=!sound;$('soundBtn').textContent='聲音 '+(sound?'🔊':'🔇')}
 function toggleMode(){listen=!listen;$('modeBtn').textContent=listen?'聽力模式 🎧':'看字模式 👀';render();if(listen&&open[0])play(open[0])}
 function showHint(){let w=open[0];if(w){play(w);$('msg').textContent='提示：再聽一次，找「'+w.z+'」這張卡！'}}
+function playBox(i){if(open[i])play(open[i])}
 const ASSETS=FINDIT.assets;
 function picStyle(code){let a=ASSETS.img[code];if(!a)return'';let col=a[1]%8,row=Math.floor(a[1]/8);
  return `background-image:url(findit-assets/pic-${a[0]}.webp);background-position:${col/7*100}% ${row/7*100}%`}
@@ -183,15 +207,15 @@ function overlaps(a,b){return Math.abs(a.x-b.x)<(tileW(a)+tileW(b))/2*0.82&&Math
 function isSelectable(t){return t.visible&&!t.gone&&!tiles.some(o=>o.visible&&!o.gone&&o.id!=t.id&&o.z>t.z&&overlaps(o,t))}
 function matchingSelectable(){return tiles.some(t=>isSelectable(t)&&open.some(w=>w.c==t.c&&w.got<w.need))}
 function reveal(t){
- t.visible=true;t.z=zCounter++;
- t.r=(Math.random()*28-14).toFixed(1);t.fs=(14+Math.random()*10).toFixed(0);
- t.color=Math.floor(Math.random()*8);
- if(!clusters.length)for(let i=0;i<6;i++)clusters.push([18+Math.random()*64,20+Math.random()*60]);
+ t.visible=true;t.z=zCounter++;t.born=Date.now();
+ t.r=(Math.random()*40-20).toFixed(1);t.fs=(13+Math.random()*13).toFixed(0);
+ t.color=Math.floor(Math.random()*10);
+ if(!clusters.length)for(let i=0;i<8;i++)clusters.push([12+Math.random()*76,14+Math.random()*72]);
  let isOpenMatch=open.some(w=>w.c==t.c);
  for(let attempt=0;attempt<16;attempt++){
   let c=clusters[Math.floor(Math.random()*clusters.length)];
-  t.x=Math.min(94,Math.max(6,c[0]+(Math.random()*32-16)));
-  t.y=Math.min(92,Math.max(8,c[1]+(Math.random()*36-18)));
+  t.x=Math.min(95,Math.max(5,c[0]+(Math.random()*44-22)));
+  t.y=Math.min(93,Math.max(7,c[1]+(Math.random()*48-24)));
   if(isOpenMatch)break;
   let buries=tiles.some(o=>o.visible&&!o.gone&&o.id!=t.id&&open.some(w=>w.c==o.c)&&overlaps(t,o));
   if(!buries)break;
@@ -217,7 +241,7 @@ function fillPile(){
 function start(){
  $('ov').style.display='none';
  let unit=Math.floor(level/4)+1,poster=level%4+1,cfg=diffForUnit(unit);
- $('story').textContent=`${LANGS[lang]}｜第 ${unit} 單元「${UNITS[unit-1]}」海報 ${poster}（第 ${level+1} / 48 關）・${picMode?'圖片版':'文字版'}：先聽箱子的發音，找出意思一樣的卡片。`;
+ $('story').textContent=`${LANGS[lang]}｜第${unit}單元「${UNITS[unit-1]}」第 ${level+1}/48 關・${picMode?'圖片版':'文字版'}：聽發音，找一樣的卡！`;
  setScene(unit,poster);audioBuffer(unit).catch(()=>{});
  let ver=picMode?'picture':'text';
  let levelWords=entries().filter(e=>e.ver==ver&&e.u==unit&&e.p==poster&&selected.has(e.c)&&
@@ -250,15 +274,15 @@ function start(){
 }
 function nextBox(){if(queue.length)open.push(queue.shift())}
 function render(){
- $('boxes').innerHTML=open.map(w=>`<div class="box"><div><div class="word">${(listen&&!hint)?'🎧 聽一聽':w.f}</div><div class="zh">${hint?w.f+'＝'+w.z:(w.review?'複習字':(w.src=='advanced'?'進階字・':'')+'第 '+w.round+' 輪')}</div></div><div style="text-align:center"><div class="cnt">${w.got} / ${w.need}</div><button onclick="play(open.find(x=>x.c=='${w.c}'&&x.round==${w.round||0})||open[0])">🔊 聽發音</button></div></div>`).join('');
+ $('boxes').innerHTML=open.map((w,idx)=>`<div class="box"><div><div class="word">${(listen&&!hint)?'🎧 聽一聽':w.f}</div><div class="zh">${hint?w.f+'＝'+w.z:(w.review?'複習字':(w.src=='advanced'?'進階字・':'')+'第 '+w.round+' 輪')}</div></div><div style="text-align:center"><div class="cnt">${w.got} / ${w.need}</div><button onclick="playBox(${idx})">🔊 聽發音</button></div></div>`).join('');
  let cfg=diffForUnit(Math.floor(level/4)+1);
  $('trayLabel').textContent='暫存托盤・'+tray.length+' / '+cfg.tray;
  $('tray').innerHTML=Array.from({length:cfg.tray},(_,i)=>tray[i]?`<div class="tslot full" onclick="clickTray(${i})">${picMode?`<span class="picimg" style="${picStyle(tray[i].c)}"></span>`:tray[i].z}</div>`:'<div class="tslot"></div>').join('');
  $('remain').textContent='後面還有 '+queue.length+' 個箱子排隊｜已找到 '+found+' / '+total;
- const colors=['#ffd95e','#ffb3ba','#baffc9','#bae1ff','#e3baff','#ffdfba','#c9fff5','#fff3d6'];
- $('scene').innerHTML=tiles.filter(t=>t.visible&&!t.gone).map(t=>{
+ const colors=['#ffd95e','#ffb3ba','#baffc9','#bae1ff','#e3baff','#ffdfba','#c9fff5','#fff3d6','#ffc9de','#d3f9d8'];
+ $('scene').innerHTML=shuffle(tiles.filter(t=>t.visible&&!t.gone)).map(t=>{
   let blocked=!isSelectable(t);
-  return `<div class="tile ${blocked?'blocked':''} ${picMode?'pic':''}" style="left:${t.x}%;top:${t.y}%;--r:${t.r}deg;background:${colors[t.color%colors.length]};--fs:${t.fs}px;z-index:${t.z}" onclick="clickTile(${t.id})">${picMode?`<span class="picimg" style="${picStyle(t.c)}"></span>`:t.z}</div>`}).join('');
+  return `<div class="tile ${blocked?'blocked':''} ${picMode?'pic':''} ${Date.now()-(t.born||0)<400?'new':''}" style="left:${t.x}%;top:${t.y}%;--r:${t.r}deg;background:${colors[t.color%colors.length]};--fs:${t.fs}px;z-index:${t.z}" onclick="clickTile(${t.id})">${picMode?`<span class="picimg" style="${picStyle(t.c)}"></span>`:t.z}</div>`}).join('');
 }
 function accept(w){w.got++;found++;play(w);record(w);let before=open.slice();
  if(w.got>=w.need){open=open.filter(x=>x!==w);nextBox();
@@ -279,7 +303,7 @@ function checkEnd(){if(total&&found>=total){
  let u=unlocked();if(level+2>u&&level+1<48)localStorage.setItem('findit-unlocked-'+lang,level+2);
  renderMap();$('ovT').textContent='🎉 過關！';$('ovP').textContent='這一關的單字全部找到了，星空圖的星星也亮起來了。';
  $('ovB').textContent=level+1<48?'下一關':'再玩一次';
- $('ovB').onclick=()=>{if(level+1<48){level++;renderMap()}start()};$('ov').style.display='flex'}}
+ $('ovB').onclick=()=>{if(level+1<48){level++;viewUnit=Math.floor(level/4)+1;renderMap()}start()};$('ov').style.display='flex'}}
 loadSelected();renderLangs();renderMap();
 $('ver-pic').classList.toggle('on',picMode);$('ver-text').classList.toggle('on',!picMode);
 start();
