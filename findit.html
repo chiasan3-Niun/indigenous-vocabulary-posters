@@ -112,7 +112,7 @@ button.on{background:#f5b942;color:#222;font-weight:700}
 <div class="overlay" id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB"></button></div></div>
 <script src="findit-data.js"></script>
 <script>
-const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語'};
+const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語',zhuo:'卓群布農語'};
 const UNITS=FINDIT.units;
 function diffForUnit(u){return u<=3?{chunk:[2,2,3,3],review:2,cap:36,tray:5}:u<=6?{chunk:[3,3,4,4],review:4,cap:40,tray:5}:u<=9?{chunk:[3,3,4,4],review:6,cap:42,tray:5}:{chunk:[3,3,4,4,5,6],review:8,cap:44,tray:4}}
 const params=new URLSearchParams(location.search);
@@ -139,7 +139,7 @@ function shareSettings(){
  if(navigator.clipboard)navigator.clipboard.writeText(url);
  $('msg').textContent='分享連結已複製，傳給學生打開就是同一組單字';
 }
-const LANG_SHORT={squliq:'泰雅語',luan:'巒群',dan:'丹群',jun:'郡群'};
+const LANG_SHORT={squliq:'泰雅語',luan:'巒群',dan:'丹群',jun:'郡群',zhuo:'卓群'};
 function renderLangs(){$('langs').innerHTML=Object.keys(LANGS).map(l=>`<button class="${l==lang?'on':''}" title="${LANGS[l]}" onclick="setLang('${l}')">${LANG_SHORT[l]}</button>`).join('')}
 let viewUnit=1;
 function renderMap(){let u=unlocked(),cl=cleared();
