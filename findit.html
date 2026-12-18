@@ -62,7 +62,7 @@ body.game-over #scene,body.game-over #boxes,body.game-over #tray{pointer-events:
  #bottom{padding:6px 8px 12px;gap:6px}
  #bottom button{min-width:60px;padding:10px 4px;font-size:14px}
 }
-</style></head><body>
+body.audio-playing .box button{opacity:.55;pointer-events:none}</style></head><body>
 <div id="story"></div>
 <div id="topbar"><span id="langs"></span>
 <button id="ver-pic" class="on" onclick="setVersion(true)" title="只練畫得出的字">🖼 圖片版</button>
@@ -177,11 +177,12 @@ function audioBuffer(unit){let key=lang+'-'+unit;
  audioCache.set(key,p);
  if(audioCache.size>4){let oldest=audioCache.keys().next().value;if(oldest!=key)audioCache.delete(oldest)}
  return p}
-function play(w){if(!sound||!w)return;let a=ASSETS.audio[lang][w.c];if(!a)return;
+/*audio-playback-lock*/let __audioPlaying=false,__audioQueue=[],__clickDepth=0;document.addEventListener('click',()=>{__clickDepth++;setTimeout(()=>__clickDepth=Math.max(0,__clickDepth-1),0)},true);
+function play(w){if(!sound||!w)return;if(__audioPlaying){if(__clickDepth>0)return;__audioQueue.push(w);return}__audioPlaying=true;document.body.classList.add('audio-playing');let __done=()=>{__audioPlaying=false;document.body.classList.remove('audio-playing');let n=__audioQueue.shift();if(n)play(n)};let a=ASSETS.audio[lang][w.c];if(!a){__done();return}
  if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
  if(actx.state=='suspended')actx.resume();
  audioBuffer(a[0]).then(buf=>{if(!sound)return;let src=actx.createBufferSource();src.buffer=buf;
-  src.connect(actx.destination);src.start(0,a[1],a[2]+0.12)}).catch(()=>{})}
+  src.connect(actx.destination);src.onended=__done;src.start(0,a[1],a[2]+0.12)}).catch(()=>__done())}
 function record(w){try{localStorage.setItem('vocab-lang',lang);let k='vocab-progress-'+lang;let pr=JSON.parse(localStorage.getItem(k)||'{}');pr._words=pr._words||{};pr._words[w.f]=1;localStorage.setItem(k,JSON.stringify(pr))}catch(e){}}
 function openSettings(){$('settings').style.display='block';
  document.querySelectorAll('input[name=advsrc]').forEach(r=>r.checked=r.value==advSource);
@@ -209,9 +210,9 @@ function isSelectable(t){return t.visible&&!t.gone&&!tiles.some(o=>o.visible&&!o
 function matchingSelectable(){return tiles.some(t=>isSelectable(t)&&open.some(w=>w.c==t.c&&w.got<w.need))}
 function reveal(t){
  t.visible=true;t.z=zCounter++;t.born=Date.now();
- t.r=(Math.random()*40-20).toFixed(1);t.fs=(13+Math.random()*13).toFixed(0);
+ t.r=(Math.random()*40-20).toFixed(1);let n=tiles.length||total||40;t.fs=picMode?((n>120?8:n>80?9.5:n>55?11:n>45?12:13)+Math.random()*(n>80?3:5)).toFixed(1):((n>80?11:13)+Math.random()*(n>80?3:5)).toFixed(1);
  t.color=Math.floor(Math.random()*10);
- if(!clusters.length)for(let i=0;i<8;i++)clusters.push([12+Math.random()*76,14+Math.random()*72]);
+ if(!clusters.length)for(let i=0;i<10;i++)clusters.push([10+Math.random()*80,12+Math.random()*76]);
  let isOpenMatch=open.some(w=>w.c==t.c);
  for(let attempt=0;attempt<16;attempt++){
   let c=clusters[Math.floor(Math.random()*clusters.length)];
@@ -225,20 +226,16 @@ function reveal(t){
 }
 function currentPhase(){return open.length?Math.max(...open.map(w=>w.phase||0)):0}
 function fillPile(){
- let cfg=diffForUnit(Math.floor(level/4)+1),ph=currentPhase();
- open.forEach(w=>{let need=w.need-w.got;
-  let vis=tiles.filter(t=>t.visible&&!t.gone&&t.c==w.c).length;
-  let pool=shuffle(tiles.filter(t=>!t.visible&&!t.gone&&t.c==w.c));
-  while(vis<need&&pool.length){reveal(pool.shift());vis++}});
- if(open.length&&!matchingSelectable()){
-  let w=open.find(w=>w.got<w.need);
-  let poolM=tiles.filter(t=>!t.visible&&!t.gone&&t.c==w.c);
-  if(poolM.length)reveal(poolM[0]);
-  else{let visM=tiles.filter(t=>t.visible&&!t.gone&&t.c==w.c);if(visM.length)visM[0].z=zCounter++}
- }
- let visCount=tiles.filter(t=>t.visible&&!t.gone).length;
- let pool=shuffle(tiles.filter(t=>!t.visible&&!t.gone&&(t.phase||0)<=ph));
- while(visCount<cfg.cap&&pool.length){reveal(pool.shift());visCount++}
+ // all tiles are shown from the start; reveal any stragglers, then guarantee
+ // every open box has at least one matching tile that is not covered
+ shuffle(tiles.filter(t=>!t.visible&&!t.gone)).forEach(t=>reveal(t));
+ open.forEach(w=>{
+  if(w.got>=w.need)return;
+  let mine=tiles.filter(t=>t.visible&&!t.gone&&t.c==w.c);
+  if(mine.length&&!mine.some(t=>isSelectable(t))){
+   mine.sort((a,b)=>b.z-a.z);mine[0].z=zCounter++;
+  }
+ });
 }
 function start(){
  gameOver=false;document.body.classList.remove('game-over');
@@ -285,8 +282,8 @@ function start(){
  open=[];tiles=[];tray=[];found=0;tid=0;clusters=[];zCounter=10;
  allWords.forEach(w=>{for(let i=0;i<w.need;i++)tiles.push({id:tid++,c:w.c,zh:w.z,f:w.f,phase:w.phase,gone:false,visible:false,x:50,y:50,r:0,fs:17,color:0,z:0})});
  total=tiles.length;
- nextBox();nextBox();fillPile();render();
- $('msg').textContent=total?'開始找一找！先練這張海報的基礎字，再練進階字，共要找 '+total+' 張卡。':'這一關在目前設定下沒有單字，請到老師設定勾選。';
+ nextBox();nextBox();shuffle(tiles.slice()).forEach(t=>reveal(t));fillPile();render();
+ $('msg').textContent=total?'開始找一找！全部 '+total+' 張卡都秀出來了，先練這張海報的基礎字，再練進階字。被壓住的卡不能選，先移除上面的卡。':'這一關在目前設定下沒有單字，請到老師設定勾選。';
  if(listen&&open[0]){let w0=open[0];setTimeout(()=>play(w0),400)}
 }
 function nextBox(){
