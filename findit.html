@@ -37,7 +37,8 @@ button.on{background:#f5b942;color:#222;font-weight:700}
 #bottom button{flex:1;padding:13px;font-size:16px;border-radius:12px;background:#fff;color:#333;min-width:110px}
 #bottom button:first-child{background:#37b24d;color:#fff;font-weight:700}
 #msg{text-align:center;color:#ffe9a8;min-height:24px;font-size:16px}
-.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+.overlay{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9999}
+body.game-over #scene,body.game-over #boxes,body.game-over #tray{pointer-events:none}
 .card{background:#fff;color:#222;border-radius:20px;padding:28px;text-align:center;max-width:88vw}
 .card button{background:#f5b942;color:#222;font-weight:700}
 #settings{display:none;background:#fff;color:#222;border-radius:16px;margin:10px;padding:16px;text-align:left}
@@ -117,7 +118,7 @@ const UNITS=FINDIT.units;
 function diffForUnit(u){return u<=3?{chunk:[2,2,3,3],review:2,cap:36,tray:5}:u<=6?{chunk:[3,3,4,4],review:4,cap:40,tray:5}:u<=9?{chunk:[3,3,4,4],review:6,cap:42,tray:5}:{chunk:[3,3,4,4,5,6],review:8,cap:44,tray:4}}
 const params=new URLSearchParams(location.search);
 let lang=params.get('lang')||localStorage.getItem('vocab-lang')||'squliq';if(!LANGS[lang])lang='squliq';
-let level=0,hint=false,sound=true,listen=true,picMode=params.get('ver')!=='text',clusters=[],advSource=params.get('src')||'mix',selected=null,queue=[],open=[],tiles=[],tray=[],found=0,total=0,tid=0,zCounter=10;
+let level=0,hint=false,sound=true,listen=true,picMode=params.get('ver')!=='text',clusters=[],advSource=params.get('src')||'mix',selected=null,queue=[],open=[],tiles=[],tray=[],found=0,total=0,tid=0,zCounter=10,gameOver=false;
 const $=id=>document.getElementById(id);
 function entries(){return FINDIT.langs[lang].entries}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -155,8 +156,8 @@ function setVersion(p){picMode=p;$('ver-pic').classList.toggle('on',p);$('ver-te
 function toggleHint(){hint=!hint;$('learnBtn').textContent='學習提示'+(hint?'（開）':'');render()}
 function toggleSound(){sound=!sound;$('soundBtn').textContent='聲音 '+(sound?'🔊':'🔇')}
 function toggleMode(){listen=!listen;$('modeBtn').textContent=listen?'聽力模式 🎧':'看字模式 👀';render();if(listen&&open[0])play(open[0])}
-function showHint(){let w=open[0];if(w){play(w);$('msg').textContent='提示：再聽一次，找「'+w.z+'」這張卡！'}}
-function playBox(i){if(open[i])play(open[i])}
+function showHint(){if(gameOver)return;let w=open[0];if(w){play(w);$('msg').textContent='提示：再聽一次，找「'+w.z+'」這張卡！'}}
+function playBox(i){if(gameOver)return;if(open[i])play(open[i])}
 const ASSETS=FINDIT.assets;
 function picStyle(code){let a=ASSETS.img[code];if(!a)return'';let col=a[1]%8,row=Math.floor(a[1]/8);
  return `background-image:url(findit-assets/pic-${a[0]}.webp);background-position:${col/7*100}% ${row/7*100}%`}
@@ -240,6 +241,7 @@ function fillPile(){
  while(visCount<cfg.cap&&pool.length){reveal(pool.shift());visCount++}
 }
 function start(){
+ gameOver=false;document.body.classList.remove('game-over');
  $('ov').style.display='none';
  let unit=Math.floor(level/4)+1,poster=level%4+1,cfg=diffForUnit(unit);
  $('story').textContent=`${LANGS[lang]}｜第${unit}單元「${UNITS[unit-1]}」第 ${level+1}/48 關・${picMode?'圖片版':'文字版'}：聽發音，找一樣的卡！`;
@@ -308,17 +310,17 @@ function accept(w){w.got++;found++;play(w);record(w);let before=open.slice();
  if(w.got>=w.need){open=open.filter(x=>x!==w);nextBox();if(open.length<2)nextBox();
   let again=true;while(again){again=false;for(let i=0;i<tray.length;i++){let t=tray[i];let m=open.find(x=>x.c==t.c&&x.got<x.need);if(m){tray.splice(i,1);m.got++;found++;record(m);if(m.got>=m.need){open=open.filter(x=>x!==m);nextBox();if(open.length<2)nextBox()}again=true;break}}}}
  fillPile();render();let nb=open.find(x=>!before.includes(x));if(nb&&listen)setTimeout(()=>play(nb),650);checkEnd()}
-function clickTile(id){let t=tiles.find(x=>x.id==id);if(!t||t.gone)return;
+function clickTile(id){if(gameOver)return;let t=tiles.find(x=>x.id==id);if(!t||t.gone)return;
  if(!isSelectable(t)){$('msg').textContent='這張被上面的卡壓住了，先移除上面的卡才能選它';return}
  let cfg=diffForUnit(Math.floor(level/4)+1);
  let m=open.find(x=>x.c==t.c&&x.got<x.need);t.gone=true;
  if(m){$('msg').textContent='找到了！'+m.f+'＝'+m.z;accept(m)}
  else{tray.push(t);$('msg').textContent='這張不是現在兩個箱子的，先放托盤（'+tray.length+'/'+cfg.tray+'）';fillPile();render();
   if(tray.length>=cfg.tray)fail()}}
-function clickTray(i){let t=tray[i];let m=open.find(x=>x.c==t.c&&x.got<x.need);
+function clickTray(i){if(gameOver)return;let t=tray[i];if(!t)return;let m=open.find(x=>x.c==t.c&&x.got<x.need);
  if(m){tray.splice(i,1);$('msg').textContent='托盤的卡放進去了！';accept(m)}else $('msg').textContent='還不是現在箱子要的喔'}
-function fail(){$('ovT').textContent='托盤滿了';$('ovP').textContent='這一關再試一次，記得先聽箱子的發音再找。';$('ovB').textContent='再玩一次';$('ovB').onclick=start;$('ov').style.display='flex'}
-function checkEnd(){if(total&&found>=total){
+function fail(){if(gameOver)return;gameOver=true;document.body.classList.add('game-over');$('msg').textContent='托盤滿了，這一局結束，請換一局重新開始。';$('ovT').textContent='托盤滿了，這一局結束';$('ovP').textContent='不能再繼續選卡了。請換一局重新開始，記得先聽箱子的發音再找。';$('ovB').textContent='換一局，重新開始';$('ovB').onclick=start;$('ov').style.display='flex';render()}
+function checkEnd(){if(total&&found>=total){gameOver=true;document.body.classList.add('game-over');
  let cl=cleared();cl[level]=1;localStorage.setItem('findit-cleared-'+lang,JSON.stringify(cl));
  let u=unlocked();if(level+2>u&&level+1<48)localStorage.setItem('findit-unlocked-'+lang,level+2);
  renderMap();$('ovT').textContent='🎉 過關！';$('ovP').textContent='這一關的單字全部找到了，星空圖的星星也亮起來了。';
