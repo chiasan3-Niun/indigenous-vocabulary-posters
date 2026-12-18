@@ -84,7 +84,7 @@ function render(){
   s.tokens.forEach(tok=>{
    if(tok.t!==undefined){p.appendChild(document.createTextNode(tok.t))}
    else{
-    const b=document.createElement("button");b.className="pslot";
+    const b=document.createElement(tok.options.length>1?"button":"span");if(tok.options.length>1)b.className="pslot";
     b.textContent=tok.options[state[i][tok.slot]].at;
     b.onclick=()=>{state[i][tok.slot]=(state[i][tok.slot]+1)%tok.options.length;render()};
     p.appendChild(b);
