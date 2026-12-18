@@ -169,20 +169,43 @@ function setScene(unit,poster){let a=ASSETS.scene[unit+'-'+poster];if(!a)return;
    $('scene').style.backgroundImage=`url(${sceneURL})`},'image/jpeg',0.85)};
  img.src='findit-assets/scene-'+a[0]+'.jpg'}
 let actx=null;const audioCache=new Map();
-function audioBuffer(unit){let key=lang+'-'+unit;
+function ensureCtx(){if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();return actx}
+function unlockAudio(){try{let ctx=ensureCtx();if(ctx.state=='suspended'||ctx.state=='interrupted')ctx.resume();
+ let b=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(0)}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,true);
+document.addEventListener('touchend',unlockAudio,true);
+function audioData(unit){let key=lang+'-'+unit;
  if(audioCache.has(key))return audioCache.get(key);
- if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
- let p=fetch('findit-assets/audio-'+lang+'-u'+unit+'.mp3').then(r=>r.arrayBuffer())
-  .then(b=>actx.decodeAudioData(b));
- audioCache.set(key,p);
+ let entry={data:fetch('findit-assets/audio-'+lang+'-u'+unit+'.mp3').then(r=>{if(!r.ok)throw new Error('audio '+r.status);return r.arrayBuffer()}),buffer:null};
+ audioCache.set(key,entry);
  if(audioCache.size>4){let oldest=audioCache.keys().next().value;if(oldest!=key)audioCache.delete(oldest)}
- return p}
+ return entry}
+function audioBuffer(unit){let entry=audioData(unit);
+ if(!entry.buffer)entry.buffer=entry.data.then(b=>new Promise((res,rej)=>{
+  let ctx=ensureCtx();
+  try{let p=ctx.decodeAudioData(b.slice(0),res,rej);if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}
+ })).catch(e=>{entry.buffer=null;throw e});
+ return entry.buffer}
 /*audio-playback-lock*/let __audioPlaying=false,__audioQueue=[],__clickDepth=0;document.addEventListener('click',()=>{__clickDepth++;setTimeout(()=>__clickDepth=Math.max(0,__clickDepth-1),0)},true);
-function play(w){if(!sound||!w)return;if(__audioPlaying){if(__clickDepth>0)return;__audioQueue.push(w);return}__audioPlaying=true;document.body.classList.add('audio-playing');let __done=()=>{__audioPlaying=false;document.body.classList.remove('audio-playing');let n=__audioQueue.shift();if(n)play(n)};let a=ASSETS.audio[lang][w.c];if(!a){__done();return}
- if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
- if(actx.state=='suspended')actx.resume();
- audioBuffer(a[0]).then(buf=>{if(!sound)return;let src=actx.createBufferSource();src.buffer=buf;
-  src.connect(actx.destination);src.onended=__done;src.start(0,a[1],a[2]+0.12)}).catch(()=>__done())}
+function play(w){if(!sound||!w)return;if(__audioPlaying){if(__clickDepth>0)return;__audioQueue.push(w);return}
+ let a=ASSETS.audio[lang][w.c];if(!a)return;
+ __audioPlaying=true;document.body.classList.add('audio-playing');
+ let finished=false,lockTimer=null;
+ let __done=()=>{if(finished)return;finished=true;if(lockTimer)clearTimeout(lockTimer);
+  __audioPlaying=false;document.body.classList.remove('audio-playing');
+  let n=__audioQueue.shift();if(n)play(n)};
+ lockTimer=setTimeout(__done,((a[2]||1)+4)*1000);
+ (async()=>{try{
+  let ctx=ensureCtx();
+  if(ctx.state!='running'){await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,800))])}
+  if(ctx.state!='running'){__done();return}
+  let buf=await audioBuffer(a[0]);
+  if(!sound){__done();return}
+  if(ctx.state!='running'){await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,800))])}
+  if(ctx.state!='running'){__done();return}
+  let src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);
+  src.onended=__done;src.start(0,a[1],a[2]+0.12);
+ }catch(e){try{$('msg').textContent='音檔載入失敗，請檢查網路後再點一次聽發音。'}catch(_){}__done()}})()}
 function record(w){try{localStorage.setItem('vocab-lang',lang);let k='vocab-progress-'+lang;let pr=JSON.parse(localStorage.getItem(k)||'{}');pr._words=pr._words||{};pr._words[w.f]=1;localStorage.setItem(k,JSON.stringify(pr))}catch(e){}}
 function openSettings(){$('settings').style.display='block';
  document.querySelectorAll('input[name=advsrc]').forEach(r=>r.checked=r.value==advSource);
@@ -245,7 +268,7 @@ function start(){
  $('ov').style.display='none';
  let unit=Math.floor(level/4)+1,poster=level%4+1,cfg=diffForUnit(unit);
  $('story').textContent=`${LANGS[lang]}｜第${unit}單元「${UNITS[unit-1]}」第 ${level+1}/48 關・${picMode?'圖片版':'文字版'}：聽發音，找一樣的卡！`;
- setScene(unit,poster);audioBuffer(unit).catch(()=>{});
+ setScene(unit,poster);audioData(unit).data.catch(()=>{});
  let ver=picMode?'picture':'text';
  let byCode={};entries().forEach(e=>byCode[e.c]=e);
  let baseCodes=(FINDIT.base&&FINDIT.base[lang]&&FINDIT.base[lang][ver]&&FINDIT.base[lang][ver][level])||[];
