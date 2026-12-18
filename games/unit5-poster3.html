@@ -66,7 +66,7 @@ function msRender(){
   p.appendChild(document.createTextNode(" "));
   sent[0].forEach(part=>{
    if(typeof part==="number"){
-    const b=document.createElement("button");b.className="pslot";b.textContent=sent[2][part][msState[i][part]][0];
+    const b=document.createElement(sent[2][part].length>1?"button":"span");if(sent[2][part].length>1)b.className="pslot";b.textContent=sent[2][part][msState[i][part]][0];
     b.onclick=()=>{msState[i][part]=(msState[i][part]+1)%sent[2][part].length;msRender()};
     p.appendChild(b);
    }else p.appendChild(document.createTextNode(part));
