@@ -210,7 +210,7 @@ function isSelectable(t){return t.visible&&!t.gone&&!tiles.some(o=>o.visible&&!o
 function matchingSelectable(){return tiles.some(t=>isSelectable(t)&&open.some(w=>w.c==t.c&&w.got<w.need))}
 function reveal(t){
  t.visible=true;t.z=zCounter++;t.born=Date.now();
- t.r=(Math.random()*40-20).toFixed(1);let n=tiles.length||total||40;t.fs=picMode?((n>120?8:n>80?9.5:n>55?11:n>45?12:13)+Math.random()*(n>80?3:5)).toFixed(1):((n>80?11:13)+Math.random()*(n>80?3:5)).toFixed(1);
+ t.r=(Math.random()*40-20).toFixed(1);let n=t.phaseTotal||tiles.length||total||40;t.fs=picMode?((n>120?8:n>80?9.5:n>55?11:n>45?12:13)+Math.random()*(n>80?3:5)).toFixed(1):((n>80?11:13)+Math.random()*(n>80?3:5)).toFixed(1);
  t.color=Math.floor(Math.random()*10);
  if(!clusters.length)for(let i=0;i<10;i++)clusters.push([10+Math.random()*80,12+Math.random()*76]);
  let isOpenMatch=open.some(w=>w.c==t.c);
@@ -226,9 +226,12 @@ function reveal(t){
 }
 function currentPhase(){return open.length?Math.max(...open.map(w=>w.phase||0)):0}
 function fillPile(){
- // all tiles are shown from the start; reveal any stragglers, then guarantee
- // every open box has at least one matching tile that is not covered
- shuffle(tiles.filter(t=>!t.visible&&!t.gone)).forEach(t=>reveal(t));
+ // Show ALL tiles of the current phase at once: at the start that is every
+ // tile of this poster's basic words; review/advanced tiles enter all at
+ // once when the first box of their phase opens. Teacher advonly mode has
+ // no basic words, so all advanced tiles show from the start.
+ let ph=currentPhase();
+ shuffle(tiles.filter(t=>!t.visible&&!t.gone&&(advSource=='advonly'||(t.phase||0)<=ph))).forEach(t=>reveal(t));
  open.forEach(w=>{
   if(w.got>=w.need)return;
   let mine=tiles.filter(t=>t.visible&&!t.gone&&t.c==w.c);
@@ -282,8 +285,11 @@ function start(){
  open=[];tiles=[];tray=[];found=0;tid=0;clusters=[];zCounter=10;
  allWords.forEach(w=>{for(let i=0;i<w.need;i++)tiles.push({id:tid++,c:w.c,zh:w.z,f:w.f,phase:w.phase,gone:false,visible:false,x:50,y:50,r:0,fs:17,color:0,z:0})});
  total=tiles.length;
- nextBox();nextBox();shuffle(tiles.slice()).forEach(t=>reveal(t));fillPile();render();
- $('msg').textContent=total?'開始找一找！全部 '+total+' 張卡都秀出來了，先練這張海報的基礎字，再練進階字。被壓住的卡不能選，先移除上面的卡。':'這一關在目前設定下沒有單字，請到老師設定勾選。';
+ let phaseCounts={};tiles.forEach(t=>phaseCounts[t.phase]=(phaseCounts[t.phase]||0)+1);
+ tiles.forEach(t=>t.phaseTotal=phaseCounts[t.phase]);
+ nextBox();nextBox();fillPile();render();
+ let shown=tiles.filter(t=>t.visible).length;
+ $('msg').textContent=total?(advSource=='advonly'?'開始找一找！進階字的 '+shown+' 張卡全部秀出來了。被壓住的卡不能選，先移除上面的卡。':'開始找一找！這張海報基礎字的 '+shown+' 張卡全部秀出來了，先練基礎字，再練進階字。被壓住的卡不能選，先移除上面的卡。'):'這一關在目前設定下沒有單字，請到老師設定勾選。';
  if(listen&&open[0]){let w0=open[0];setTimeout(()=>play(w0),400)}
 }
 function nextBox(){
