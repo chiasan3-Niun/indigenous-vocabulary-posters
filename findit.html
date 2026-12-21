@@ -77,7 +77,7 @@ body.audio-playing .box button{opacity:.55;pointer-events:none}</style></head><b
 <label><input type="radio" name="advsrc" value="poster" onchange="advSource=this.value"> 只練海報單字</label>
 <label><input type="radio" name="advsrc" value="mix" checked onchange="advSource=this.value"> 海報＋進階單字</label>
 <label><input type="radio" name="advsrc" value="advonly" onchange="advSource=this.value"> 只練進階單字</label></div>
-<p style="font-size:14px;color:#555">進階單字是詞表裡有、但 48 張海報沒有練到的字，已分配到各關，每關一組不同的進階字。畫得出來的進圖片版，其他進文字版。老師可依級別、類別篩選後勾選；不勾的就不會出現。設定會存在這台裝置，也可以複製分享連結傳給學生。</p>
+<p style="font-size:14px;color:#555">進階單字是詞表裡有、但 48 張海報沒有練到的字，已分配到各關，每關一組不同的進階字。畫得出來的進圖片版，其他進文字版。老師可依級別、類別篩選後勾選；不勾的就不會出現。設定會存在這台裝置，也可以複製分享連結傳給學生。闖關進度（玩到哪一關、圖片版／文字版、解鎖與過關）也會存在這台裝置的這個瀏覽器裡，重開自動接續；換手機或換瀏覽器/App，紀錄是分開的。</p>
 <div>
 級別：<select id="fltLevel" onchange="renderAdvList()"><option value="">全部級別</option><option>初級</option><option>中級</option><option>中高級</option><option>高級</option></select>
 類別：<select id="fltCat" onchange="renderAdvList()"><option value="">全部類別</option></select>
@@ -122,8 +122,36 @@ let level=0,hint=false,sound=true,listen=true,picMode=params.get('ver')!=='text'
 const $=id=>document.getElementById(id);
 function entries(){return FINDIT.langs[lang].entries}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function unlocked(){try{return JSON.parse(localStorage.getItem('findit-unlocked-'+lang)||'1')}catch(e){return 1}}
-function cleared(){try{return JSON.parse(localStorage.getItem('findit-cleared-'+lang)||'{}')}catch(e){return{}}}
+let pendingResume='';
+function readSave(l){try{let s=JSON.parse(localStorage.getItem('findit-save-'+(l||lang))||'null');return s&&typeof s=='object'?s:null}catch(e){return null}}
+function unlocked(){let u=1;try{u=JSON.parse(localStorage.getItem('findit-unlocked-'+lang)||'1')||1}catch(e){}
+ let s=readSave();if(s&&s.unlocked>u)u=s.unlocked;return Math.min(48,Math.max(1,parseInt(u)||1))}
+function cleared(){let cl={};try{cl=JSON.parse(localStorage.getItem('findit-cleared-'+lang)||'{}')||{}}catch(e){}
+ let s=readSave();if(s&&s.cleared)cl={...s.cleared,...cl};return cl}
+// Progress memory: per language, remember current level + picture/text version,
+// unlocked count and cleared levels. Merging with max/union so an existing
+// save can never be overwritten by a blank or smaller one.
+function saveProgress(){try{
+ let prev=readSave()||{};
+ let u=Math.max(unlocked(),prev.unlocked||1,level+1);
+ let cl={...(prev.cleared||{}),...cleared()};
+ localStorage.setItem('findit-save-'+lang,JSON.stringify({level:level,picMode:picMode,unlocked:u,cleared:cl,updated:Date.now()}));
+ localStorage.setItem('findit-unlocked-'+lang,JSON.stringify(u));
+ localStorage.setItem('findit-cleared-'+lang,JSON.stringify(cl));
+ localStorage.setItem('vocab-lang',lang);
+}catch(e){}}
+function restoreProgress(useUrlVer){
+ let s=readSave(),u=unlocked();
+ if(s&&Number.isInteger(s.level)&&s.level>=0&&s.level<48&&s.level<u)level=s.level;
+ else level=Math.min(u-1,47); // migrate old saves: resume at furthest unlocked level
+ if(useUrlVer&&params.get('ver'))picMode=params.get('ver')!=='text';
+ else if(s&&typeof s.picMode=='boolean')picMode=s.picMode;
+ else if(!useUrlVer)picMode=true; // language never played: default picture version
+ viewUnit=Math.floor(level/4)+1;
+ pendingResume=level>0?('接續上次：第 '+(level+1)+' 關（'+(picMode?'圖片版':'文字版')+'），繼續玩！'):'';
+ syncVersionButtons();
+}
+window.addEventListener('pagehide',saveProgress);
 function loadSelected(){
  if(params.get('sel')){try{let bits=atob(params.get('sel').replace(/-/g,'+').replace(/_/g,'/'));
   selected=new Set();entries().forEach((e,i)=>{if(bits.charCodeAt(i>>3)>>(i&7)&1)selected.add(e.c)});return}catch(e){}}
@@ -150,9 +178,11 @@ function renderMap(){let u=unlocked(),cl=cleared();
  for(let p=1;p<=4;p++){let i=(viewUnit-1)*4+p-1;
   h+=`<button class="lvl ${i==level?'on':''} ${i>=u?'lock':''} ${cl[i]?'cleared':''}" onclick="pick(${i})" title="第${viewUnit}單元第${p}關">${i>=u?'🔒':(cl[i]?'✅':'⭐')}${p}</button>`}
  $('map').innerHTML=h}
-function setLang(l){lang=l;localStorage.setItem('vocab-lang',l);level=0;viewUnit=1;loadSelected();renderLangs();renderMap();start()}
+function syncUrl(){try{let u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('ver');u.searchParams.delete('sel');history.replaceState(null,'',u)}catch(e){}}
+function setLang(l){saveProgress();lang=l;syncUrl();localStorage.setItem('vocab-lang',l);loadSelected();restoreProgress(false);renderLangs();renderMap();start()}
 function pick(i){if(i>=unlocked()){$('msg').textContent='先過前一關才能解鎖這一關喔';return}level=i;viewUnit=Math.floor(i/4)+1;renderMap();start()}
-function setVersion(p){picMode=p;$('ver-pic').classList.toggle('on',p);$('ver-text').classList.toggle('on',!p);start()}
+function syncVersionButtons(){$('ver-pic').classList.toggle('on',picMode);$('ver-text').classList.toggle('on',!picMode)}
+function setVersion(p){picMode=p;syncVersionButtons();saveProgress();syncUrl();start()}
 function toggleHint(){hint=!hint;$('learnBtn').textContent='學習提示'+(hint?'（開）':'');render()}
 function toggleSound(){sound=!sound;$('soundBtn').textContent='聲音 '+(sound?'🔊':'🔇')}
 function toggleMode(){listen=!listen;$('modeBtn').textContent=listen?'聽力模式 🎧':'看字模式 👀';render();if(listen&&open[0])play(open[0])}
@@ -313,6 +343,8 @@ function start(){
  nextBox();nextBox();fillPile();render();
  let shown=tiles.filter(t=>t.visible).length;
  $('msg').textContent=total?(advSource=='advonly'?'開始找一找！進階字的 '+shown+' 張卡全部秀出來了。被壓住的卡不能選，先移除上面的卡。':'開始找一找！這張海報基礎字的 '+shown+' 張卡全部秀出來了，先練基礎字，再練進階字。被壓住的卡不能選，先移除上面的卡。'):'這一關在目前設定下沒有單字，請到老師設定勾選。';
+ if(pendingResume){$('msg').textContent=pendingResume+' '+$('msg').textContent;pendingResume=''}
+ saveProgress();
  if(listen&&open[0]){let w0=open[0];setTimeout(()=>play(w0),400)}
 }
 function nextBox(){
@@ -349,10 +381,9 @@ function fail(){if(gameOver)return;gameOver=true;document.body.classList.add('ga
 function checkEnd(){if(total&&found>=total){gameOver=true;document.body.classList.add('game-over');
  let cl=cleared();cl[level]=1;localStorage.setItem('findit-cleared-'+lang,JSON.stringify(cl));
  let u=unlocked();if(level+2>u&&level+1<48)localStorage.setItem('findit-unlocked-'+lang,level+2);
- renderMap();$('ovT').textContent='🎉 過關！';$('ovP').textContent='這一關的單字全部找到了，星空圖的星星也亮起來了。';
+ saveProgress();renderMap();$('ovT').textContent='🎉 過關！';$('ovP').textContent='這一關的單字全部找到了，星空圖的星星也亮起來了。';
  $('ovB').textContent=level+1<48?'下一關':'再玩一次';
  $('ovB').onclick=()=>{if(level+1<48){level++;viewUnit=Math.floor(level/4)+1;renderMap()}start()};$('ov').style.display='flex'}}
-loadSelected();renderLangs();renderMap();
-$('ver-pic').classList.toggle('on',picMode);$('ver-text').classList.toggle('on',!picMode);
+loadSelected();restoreProgress(true);renderLangs();renderMap();
 start();
 </script></body></html>
