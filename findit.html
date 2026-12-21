@@ -5,6 +5,7 @@
 #story{background:#fff3d6;color:#5b4326;border-radius:12px;margin:6px 10px 2px;padding:6px 12px;font-size:14px;text-align:center}
 #topbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;padding:2px 6px}
 #topbar button{padding:5px 10px;font-size:13px;margin:2px}
+#langSel{font-family:inherit;font-size:16px;font-weight:700;padding:6px 8px;border-radius:999px;border:0;background:#f5b942;color:#222;margin:2px;max-width:min(62vw,260px)}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:999px;padding:7px 14px;font-size:14px;background:#ffffff2a;color:#fff;margin:3px}
 button.on{background:#f5b942;color:#222;font-weight:700}
 #map{display:flex;justify-content:center;align-items:center;gap:4px;padding:2px 6px;flex-wrap:wrap}
@@ -109,11 +110,12 @@ body.audio-playing .box button{opacity:.55;pointer-events:none}</style></head><b
  <button id="learnBtn" onclick="toggleHint()">學習提示</button>
  <button id="modeBtn" onclick="toggleMode()">聽力模式 🎧</button>
 </div>
-<div style="text-align:center;font-size:13px;opacity:.8;padding:0 14px 20px">48 關＝48 張海報，依序解鎖；每字分兩輪出現，越後面每輪找越多、複習舊字混入越多。找到的單字會同步點亮知識星空圖。發音來源：原住民族語言研究發展基金會族語語音合成系統｜設計者 Niun Istasipal</div>
+<div style="text-align:center;font-size:13px;opacity:.8;padding:0 14px 20px">48 關＝48 張海報，依序解鎖；每字分兩輪出現，越後面每輪找越多、複習舊字混入越多。找到的單字會同步點亮知識星空圖。發音來源：原住民族語言研究發展基金會族語語音合成系統｜設計者 Niun Istasipal<br>資料來源-原住民族語E樂園由財團法人原住民族語言研究發展基金會 製作，以創用CC 姓名標示-非商業性-相同方式分享 4.0國際授權條款釋出。（<a href="https://klokah.iformosa.com.tw/" target="_blank" rel="noopener">https://klokah.iformosa.com.tw/</a>，授權說明：<a href="https://klokah.iformosa.com.tw/cc" target="_blank" rel="noopener">https://klokah.iformosa.com.tw/cc</a>）</div>
 <div class="overlay" id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB"></button></div></div>
 <script src="findit-data.js"></script>
 <script>
-const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語',zhuo:'卓群布農語',ka:'卡群布農語'};
+const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語',zhuo:'卓群布農語',ka:'卡群布農語',culi:'澤敖利泰雅語',wenshui:'汶水泰雅語',wanda:'萬大泰雅語',siji:'四季泰雅語','yilan-culi':'宜蘭澤敖利泰雅語',tgdaya:'德固達雅賽德克語',toda:'都達賽德克語',tdekaya:'德鹿谷賽德克語',truku:'太魯閣語','east-paiwan':'東排灣語','north-paiwan':'北排灣語','central-paiwan':'中排灣語','south-paiwan':'南排灣語','nanshi-amis':'南勢阿美語','siuguluan-amis':'秀姑巒阿美語','coastal-amis':'海岸阿美語','malan-amis':'馬蘭阿美語','hengchun-amis':'恆春阿美語','saisiyat':'賽夏語','thao':'邵語'};
+const LANG_GROUPS=[['布農族',['luan','dan','jun','zhuo','ka']],['泰雅族',['squliq','culi','wenshui','wanda','siji','yilan-culi']],['賽德克族',['tgdaya','toda','tdekaya']],['太魯閣族',['truku']],['排灣族',['east-paiwan','north-paiwan','central-paiwan','south-paiwan']],['阿美族',['nanshi-amis','siuguluan-amis','coastal-amis','malan-amis','hengchun-amis']],['賽夏族',['saisiyat']],['邵族',['thao']]];
 const UNITS=FINDIT.units;
 function diffForUnit(u){return u<=3?{chunk:[2,2,3,3],review:2,cap:36,tray:5}:u<=6?{chunk:[3,3,4,4],review:4,cap:40,tray:5}:u<=9?{chunk:[3,3,4,4],review:6,cap:42,tray:5}:{chunk:[3,3,4,4,5,6],review:8,cap:44,tray:4}}
 const params=new URLSearchParams(location.search);
@@ -168,8 +170,7 @@ function shareSettings(){
  if(navigator.clipboard)navigator.clipboard.writeText(url);
  $('msg').textContent='分享連結已複製，傳給學生打開就是同一組單字';
 }
-const LANG_SHORT={squliq:'泰雅語',luan:'巒群',dan:'丹群',jun:'郡群',zhuo:'卓群',ka:'卡群'};
-function renderLangs(){$('langs').innerHTML=Object.keys(LANGS).map(l=>`<button class="${l==lang?'on':''}" title="${LANGS[l]}" onclick="setLang('${l}')">${LANG_SHORT[l]}</button>`).join('')}
+function renderLangs(){$('langs').innerHTML='<select id="langSel" aria-label="選擇語言" onchange="setLang(this.value)">'+LANG_GROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(l=>`<option value="${l}" ${l==lang?'selected':''}>${LANGS[l]}</option>`).join('')}</optgroup>`).join('')+'</select>'}
 let viewUnit=1;
 function renderMap(){let u=unlocked(),cl=cleared();
  let opts='';for(let unit=1;unit<=12;unit++)
@@ -179,7 +180,7 @@ function renderMap(){let u=unlocked(),cl=cleared();
   h+=`<button class="lvl ${i==level?'on':''} ${i>=u?'lock':''} ${cl[i]?'cleared':''}" onclick="pick(${i})" title="第${viewUnit}單元第${p}關">${i>=u?'🔒':(cl[i]?'✅':'⭐')}${p}</button>`}
  $('map').innerHTML=h}
 function syncUrl(){try{let u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('ver');u.searchParams.delete('sel');history.replaceState(null,'',u)}catch(e){}}
-function setLang(l){saveProgress();lang=l;syncUrl();localStorage.setItem('vocab-lang',l);loadSelected();restoreProgress(false);renderLangs();renderMap();start()}
+function setLang(l){if(!LANGS[l]||l===lang)return;$('settings').style.display='none';saveProgress();lang=l;syncUrl();localStorage.setItem('vocab-lang',l);loadSelected();restoreProgress(false);renderLangs();renderMap();start()}
 function pick(i){if(i>=unlocked()){$('msg').textContent='先過前一關才能解鎖這一關喔';return}level=i;viewUnit=Math.floor(i/4)+1;renderMap();start()}
 function syncVersionButtons(){$('ver-pic').classList.toggle('on',picMode);$('ver-text').classList.toggle('on',!picMode)}
 function setVersion(p){picMode=p;syncVersionButtons();saveProgress();syncUrl();start()}
@@ -218,7 +219,7 @@ function audioBuffer(unit){let entry=audioData(unit);
  return entry.buffer}
 /*audio-playback-lock*/let __audioPlaying=false,__audioQueue=[],__clickDepth=0;document.addEventListener('click',()=>{__clickDepth++;setTimeout(()=>__clickDepth=Math.max(0,__clickDepth-1),0)},true);
 function play(w){if(!sound||!w)return;if(__audioPlaying){if(__clickDepth>0)return;__audioQueue.push(w);return}
- let a=ASSETS.audio[lang][w.c];if(!a)return;
+ let a=(ASSETS.audio[lang]||{})[w.c];if(!a)return;
  __audioPlaying=true;document.body.classList.add('audio-playing');
  let finished=false,lockTimer=null;
  let __done=()=>{if(finished)return;finished=true;if(lockTimer)clearTimeout(lockTimer);
@@ -298,7 +299,7 @@ function start(){
  $('ov').style.display='none';
  let unit=Math.floor(level/4)+1,poster=level%4+1,cfg=diffForUnit(unit);
  $('story').textContent=`${LANGS[lang]}｜第${unit}單元「${UNITS[unit-1]}」第 ${level+1}/48 關・${picMode?'圖片版':'文字版'}：聽發音，找一樣的卡！`;
- setScene(unit,poster);audioData(unit).data.catch(()=>{});
+ setScene(unit,poster);if(ASSETS.audio[lang]&&Object.keys(ASSETS.audio[lang]).length)audioData(unit).data.catch(()=>{});
  let ver=picMode?'picture':'text';
  let byCode={};entries().forEach(e=>byCode[e.c]=e);
  let baseCodes=(FINDIT.base&&FINDIT.base[lang]&&FINDIT.base[lang][ver]&&FINDIT.base[lang][ver][level])||[];
