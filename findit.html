@@ -114,12 +114,14 @@ body.audio-playing .box button{opacity:.55;pointer-events:none}</style></head><b
 <div class="overlay" id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB"></button></div></div>
 <script src="findit-data.js"></script>
 <script>
-const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語',zhuo:'卓群布農語',ka:'卡群布農語',culi:'澤敖利泰雅語',wenshui:'汶水泰雅語',wanda:'萬大泰雅語',siji:'四季泰雅語','yilan-culi':'宜蘭澤敖利泰雅語',tgdaya:'德固達雅賽德克語',toda:'都達賽德克語',tdekaya:'德鹿谷賽德克語',truku:'太魯閣語','east-paiwan':'東排灣語','north-paiwan':'北排灣語','central-paiwan':'中排灣語','south-paiwan':'南排灣語','nanshi-amis':'南勢阿美語','siuguluan-amis':'秀姑巒阿美語','coastal-amis':'海岸阿美語','malan-amis':'馬蘭阿美語','hengchun-amis':'恆春阿美語','saisiyat':'賽夏語','thao':'邵語'};
+const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語',zhuo:'卓群布農語',ka:'卡群布農語',culi:'澤敖利泰雅語',matuuwal:'汶水泰雅語',plngawan:'萬大泰雅語',skikun:'四季泰雅語','yilan':'宜蘭澤敖利泰雅語',tgdaya:'德固達雅賽德克語',toda:'都達賽德克語',tdekaya:'德鹿谷賽德克語',truku:'太魯閣語','east-paiwan':'東排灣語','north-paiwan':'北排灣語','central-paiwan':'中排灣語','south-paiwan':'南排灣語','nanshi-amis':'南勢阿美語','siuguluan-amis':'秀姑巒阿美語','coastal-amis':'海岸阿美語','malan-amis':'馬蘭阿美語','hengchun-amis':'恆春阿美語','saisiyat':'賽夏語','thao':'邵語'};
+Object.assign(LANGS,{wenshui:'汶水泰雅語',wanda:'萬大泰雅語',siji:'四季泰雅語','yilan-culi':'宜蘭澤敖利泰雅語'});
+const LANG_ALIAS={matuuwal:'wenshui',plngawan:'wanda',skikun:'siji',yilan:'yilan-culi'};
 const LANG_GROUPS=[['布農族',['luan','dan','jun','zhuo','ka']],['泰雅族',['squliq','culi','wenshui','wanda','siji','yilan-culi']],['賽德克族',['tgdaya','toda','tdekaya']],['太魯閣族',['truku']],['排灣族',['east-paiwan','north-paiwan','central-paiwan','south-paiwan']],['阿美族',['nanshi-amis','siuguluan-amis','coastal-amis','malan-amis','hengchun-amis']],['賽夏族',['saisiyat']],['邵族',['thao']]];
 const UNITS=FINDIT.units;
 function diffForUnit(u){return u<=3?{chunk:[2,2,3,3],review:2,cap:36,tray:5}:u<=6?{chunk:[3,3,4,4],review:4,cap:40,tray:5}:u<=9?{chunk:[3,3,4,4],review:6,cap:42,tray:5}:{chunk:[3,3,4,4,5,6],review:8,cap:44,tray:4}}
 const params=new URLSearchParams(location.search);
-let lang=params.get('lang')||localStorage.getItem('vocab-lang')||'squliq';if(!LANGS[lang])lang='squliq';
+let lang=params.get('lang')||localStorage.getItem('vocab-lang')||'squliq';lang=LANG_ALIAS[lang]||lang;if(!LANGS[lang])lang='squliq';
 let level=0,hint=false,sound=true,listen=true,picMode=params.get('ver')!=='text',clusters=[],advSource=params.get('src')||'mix',selected=null,queue=[],open=[],tiles=[],tray=[],found=0,total=0,tid=0,zCounter=10,gameOver=false;
 const $=id=>document.getElementById(id);
 function entries(){return FINDIT.langs[lang].entries}
@@ -180,7 +182,7 @@ function renderMap(){let u=unlocked(),cl=cleared();
   h+=`<button class="lvl ${i==level?'on':''} ${i>=u?'lock':''} ${cl[i]?'cleared':''}" onclick="pick(${i})" title="第${viewUnit}單元第${p}關">${i>=u?'🔒':(cl[i]?'✅':'⭐')}${p}</button>`}
  $('map').innerHTML=h}
 function syncUrl(){try{let u=new URL(location.href);u.searchParams.set('lang',lang);u.searchParams.delete('ver');u.searchParams.delete('sel');history.replaceState(null,'',u)}catch(e){}}
-function setLang(l){if(!LANGS[l]||l===lang)return;$('settings').style.display='none';saveProgress();lang=l;syncUrl();localStorage.setItem('vocab-lang',l);loadSelected();restoreProgress(false);renderLangs();renderMap();start()}
+function setLang(l){l=LANG_ALIAS[l]||l;if(!LANGS[l]||l===lang)return;$('settings').style.display='none';saveProgress();lang=l;syncUrl();localStorage.setItem('vocab-lang',l);loadSelected();restoreProgress(false);renderLangs();renderMap();start()}
 function pick(i){if(i>=unlocked()){$('msg').textContent='先過前一關才能解鎖這一關喔';return}level=i;viewUnit=Math.floor(i/4)+1;renderMap();start()}
 function syncVersionButtons(){$('ver-pic').classList.toggle('on',picMode);$('ver-text').classList.toggle('on',!picMode)}
 function setVersion(p){picMode=p;syncVersionButtons();saveProgress();syncUrl();start()}
