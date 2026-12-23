@@ -5,7 +5,7 @@
 #story{background:#fff3d6;color:#5b4326;border-radius:12px;margin:6px 10px 2px;padding:6px 12px;font-size:14px;text-align:center}
 #topbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;padding:2px 6px}
 #topbar button{padding:5px 10px;font-size:13px;margin:2px}
-#langSel{font-family:inherit;font-size:16px;font-weight:700;padding:6px 8px;border-radius:999px;border:0;background:#f5b942;color:#222;margin:2px;max-width:min(62vw,260px)}
+#langSel,#peopleSel{font-family:inherit;font-size:16px;font-weight:700;padding:6px 8px;border-radius:999px;border:0;background:#f5b942;color:#222;margin:2px;max-width:min(62vw,260px)}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:999px;padding:7px 14px;font-size:14px;background:#ffffff2a;color:#fff;margin:3px}
 button.on{background:#f5b942;color:#222;font-weight:700}
 #map{display:flex;justify-content:center;align-items:center;gap:4px;padding:2px 6px;flex-wrap:wrap}
@@ -116,7 +116,7 @@ body.audio-playing .box button{opacity:.55;pointer-events:none}</style></head><b
 <script>
 const LANGS={squliq:'賽考利克泰雅語',luan:'巒群布農語',dan:'丹群布農語',jun:'郡群布農語',zhuo:'卓群布農語',ka:'卡群布農語',culi:'澤敖利泰雅語',matuuwal:'汶水泰雅語',plngawan:'萬大泰雅語',skikun:'四季泰雅語','yilan':'宜蘭澤敖利泰雅語',tgdaya:'德固達雅賽德克語',toda:'都達賽德克語','truku-seediq':'德鹿谷賽德克語',taroko:'太魯閣語',eastpaiwan:'東排灣語',northpaiwan:'北排灣語',centralpaiwan:'中排灣語',southpaiwan:'南排灣語','nanshi-amis':'南勢阿美語','siuguluan-amis':'秀姑巒阿美語','coastal-amis':'海岸阿美語','malan-amis':'馬蘭阿美語','hengchun-amis':'恆春阿美語','saisiyat':'賽夏語','thao':'邵語'};
 const LANG_ALIAS={tdekaya:'truku-seediq',truku:'taroko',wenshui:'matuuwal',wanda:'plngawan',siji:'skikun','yilan-culi':'yilan'};
-const LANG_GROUPS=[["布農族", ["luan", "dan", "jun", "zhuo", "ka"]], ["泰雅族", ["squliq", "culi", "matuuwal", "plngawan", "skikun", "yilan"]], ["賽德克族", ["tgdaya", "toda", "truku-seediq"]], ["太魯閣族", ["taroko"]], ["排灣族", ["eastpaiwan", "northpaiwan", "centralpaiwan", "southpaiwan"]], ["阿美族", ["nanshi-amis", "siuguluan-amis", "coastal-amis", "malan-amis", "hengchun-amis"]], ["賽夏族", ["saisiyat"]], ["邵族", ["thao"]]];
+const LANG_GROUPS=[["布農族", ["luan", "ka", "jun", "dan", "zhuo"]], ["泰雅族", ["squliq", "culi", "matuuwal", "plngawan", "skikun", "yilan"]], ["賽德克族", ["tgdaya", "toda", "truku-seediq"]], ["太魯閣族", ["taroko"]], ["排灣族", ["eastpaiwan", "northpaiwan", "centralpaiwan", "southpaiwan"]], ["阿美族", ["nanshi-amis", "siuguluan-amis", "coastal-amis", "malan-amis", "hengchun-amis"]], ["賽夏族", ["saisiyat"]], ["邵族", ["thao"]]];
 const UNITS=FINDIT.units;
 function diffForUnit(u){return u<=3?{chunk:[2,2,3,3],review:2,cap:36,tray:5}:u<=6?{chunk:[3,3,4,4],review:4,cap:40,tray:5}:u<=9?{chunk:[3,3,4,4],review:6,cap:42,tray:5}:{chunk:[3,3,4,4,5,6],review:8,cap:44,tray:4}}
 const params=new URLSearchParams(location.search);
@@ -171,7 +171,10 @@ function shareSettings(){
  if(navigator.clipboard)navigator.clipboard.writeText(url);
  $('msg').textContent='分享連結已複製，傳給學生打開就是同一組單字';
 }
-function renderLangs(){$('langs').innerHTML='<select id="langSel" aria-label="選擇語言" onchange="setLang(this.value)">'+LANG_GROUPS.map(g=>`<optgroup label="${g[0]}">${g[1].map(l=>`<option value="${l}" ${l==lang?'selected':''}>${LANGS[l]}</option>`).join('')}</optgroup>`).join('')+'</select>'}
+function renderLangs(){let gi=LANG_GROUPS.findIndex(g=>g[1].includes(lang));if(gi<0)gi=1;
+ $('langs').innerHTML='<select id="peopleSel" aria-label="選擇族群" onchange="setPeople(+this.value)">'+LANG_GROUPS.map((g,i)=>`<option value="${i}" ${i==gi?'selected':''}>${g[0]}</option>`).join('')+'</select>'
+ +'<select id="langSel" aria-label="選擇方言別" onchange="setLang(this.value)">'+LANG_GROUPS[gi][1].map(l=>`<option value="${l}" ${l==lang?'selected':''}>${LANGS[l]}</option>`).join('')+'</select>'}
+function setPeople(i){let g=LANG_GROUPS[i];if(!g||g[1].includes(lang)){renderLangs();return}setLang(g[1][0])}
 let viewUnit=1;
 function renderMap(){let u=unlocked(),cl=cleared();
  let opts='';for(let unit=1;unit<=12;unit++)
