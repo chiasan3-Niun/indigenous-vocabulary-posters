@@ -131,4 +131,5 @@ fetch("https://formsubmit.co/ajax/chiasan3@gmail.com",{method:"POST",headers:{"C
 .then(function(r){return r.json()}).then(function(){btn.textContent="✅ 已送出，謝謝回報！";document.getElementById("r-msg").value=""})
 .catch(function(){btn.disabled=false;btn.textContent="送出回報（不用帳號）";alert("送出失敗，請按「複製回報內容」貼給設計者。")})};
 document.getElementById("r-copy").onclick=function(){navigator.clipboard.writeText(reportText()).then(function(){document.getElementById("r-msg").textContent="已複製，可以貼給設計者。"})};
-</script></body></html>
+</script><a href="https://chiasan3-niun.github.io/niun-games-home/" aria-label="回大廳" style="position:fixed;left:10px;top:10px;z-index:2147483647;background:rgba(255,255,255,.92);color:#5b4636;border:2px solid #d9c7a7;border-radius:999px;padding:6px 12px;font:700 13px/1.2 'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)">🏠 回大廳</a>
+</body></html>
