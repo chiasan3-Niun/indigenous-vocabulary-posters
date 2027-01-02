@@ -392,4 +392,33 @@ function checkEnd(){if(total&&found>=total){gameOver=true;document.body.classLis
 loadSelected();restoreProgress(true);renderLangs();renderMap();
 start();
 </script><div style="position:fixed;right:10px;bottom:10px;z-index:9999;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.18)">使用人次 <img src="https://api.visitorbadge.io/api/visitors?path=indigenous-vocabulary-findit" alt="使用人次" style="height:20px;vertical-align:middle;border-radius:6px" onerror="this.parentNode.style.display='none'"></div><a href="https://chiasan3-niun.github.io/niun-games-home/" aria-label="回大廳" style="position:fixed;left:10px;top:10px;z-index:2147483647;background:rgba(255,255,255,.92);color:#5b4636;border:2px solid #d9c7a7;border-radius:999px;padding:6px 12px;font:700 13px/1.2 'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)">🏠 回大廳</a>
+<!-- niun-ui-20270102: 操作區放大、訊息縮小四周、長文字收進 ? 浮動視窗（功能/使用人次/圖鑑全留） -->
+<style>
+#niunHelpBtn{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483646;width:44px;height:44px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:rgba(255,255,255,.95);color:#444;font:900 22px/1 sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;padding:0}
+#niunHelpPanel{position:fixed;right:10px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2147483646;width:min(340px,88vw);max-height:68dvh;overflow:auto;background:rgba(255,253,247,.98);color:#3a3226;border:2px solid rgba(0,0,0,.15);border-radius:18px;box-shadow:0 10px 32px rgba(0,0,0,.3);padding:14px 16px;font:400 14px/1.7 'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;text-align:left;display:none}
+#niunHelpPanel.open{display:block}
+#niunHelpPanel h3{margin:0 28px 8px 0;font-size:16px}
+#niunHelpPanel>div{margin:8px 0;word-break:break-word}
+#niunHelpPanel a{color:#1a5fb4;word-break:break-all}
+a[href*="niun-games-home"]{min-height:40px;display:inline-flex!important;align-items:center}#niunHelpClose{position:absolute;top:6px;right:8px;width:36px;height:36px;border:0;background:transparent;font-size:20px;cursor:pointer;color:#666}
+#niunHelpBtn{bottom:auto;top:46px}#niunHelpPanel{bottom:auto;top:98px}
+#topbar button{min-height:44px;padding:8px 12px;font-size:14px}
+#bubble{display:none!important}
+body>div[style^="text-align:center"]{display:none!important}
+#scene{min-height:62dvh}#topbar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}#topbar button{flex:none}
+@media(max-width:760px){#scene{min-height:54dvh}#main{padding:2px 6px}}
+#bottom button{min-height:48px}
+#langs select{min-height:44px}
+</style>
+<script>(function(){if(window.__niunHelp)return;window.__niunHelp=1;
+var sels=["#bubble", "body>div[style^=\"text-align:center\"]"],extra="";
+var b=document.createElement('button');b.id='niunHelpBtn';b.textContent='?';b.setAttribute('aria-label','說明與資料來源');
+var p=document.createElement('div');p.id='niunHelpPanel';
+p.innerHTML='<button id="niunHelpClose" aria-label="關閉">✕</button><h3>說明・資料來源</h3><div id="niunHelpBody"></div>';
+document.body.appendChild(b);document.body.appendChild(p);
+function refresh(){var h=extra;sels.forEach(function(s){document.querySelectorAll(s).forEach(function(e){var t=e.innerHTML.replace(/ id="[^"]*"/g,'');if(t.trim())h+='<div>'+t+'</div>';});});
+document.getElementById('niunHelpBody').innerHTML=h;}
+b.onclick=function(){refresh();p.classList.toggle('open');};
+p.querySelector('#niunHelpClose').onclick=function(){p.classList.remove('open');};
+})();</script>
 </body></html>
